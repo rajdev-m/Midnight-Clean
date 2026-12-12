@@ -63,10 +63,10 @@
 Upload the repo to GitHub, then paste this link into **Vencord > Themes > Online Themes** (or add it as an `@import` in your own CSS):
 
 ```text
-https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/midnight-clean.theme.css
+https://raw.githubusercontent.com/rajdev-m/Midnight-Clean/main/midnight-clean.theme.css
 ```
 
-> Replace `YOUR-USERNAME` and `YOUR-REPO` with your own.
+
 
 ## Transparent window with Windhawk (recommended)
 
