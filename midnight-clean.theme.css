@@ -18,7 +18,7 @@
  *   watermark-id: UT-MIDNIGHT-CLEAN-5.0.0
  * ------------------------------------------------------------------
  *   5.0.0 - soft built-in backdrop (or your own image), lighter blur,
- *   solid menus and popups, message glow, compact quest card and
+ *   solid menus and popups, message glow, no quest pop-up card and
  *   Discord's normal top bar and server list.
  * ------------------------------------------------------------------
  */
@@ -824,17 +824,11 @@ html body [class*="chat_"] [class*="upperContainer_"] {
     outline: 0 !important;
 }
 
-/* quest card: compact until you hover it */
-html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *):not(button) {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: 110px !important;
-    overflow: hidden !important;
-    transition: max-height 0.25s ease !important;
-}
-
-html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *):not(button):hover {
-    max-height: 420px !important;
+/* quest card removed from the account panel (Quests tab still works).
+   Delete this block to bring it back. */
+html body [class*="panels_"] [class*="quest" i],
+html body [class*="panels_"] > div:has([class*="quest" i]):not(:has([class*="voice" i], [class*="rtc" i], [class*="avatarWrapper" i], [class*="activity" i])) {
+    display: none !important;
 }
 
 /* ================================================================
