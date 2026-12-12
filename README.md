@@ -11,7 +11,7 @@
 [**⬇️ Download**](midnight-clean.theme.css) · [**🚀 Quick start**](#-quick-start) · [**🎨 Customize**](#-customize) · [**🛠️ Help**](#-troubleshooting)
 
 <!-- Add a screenshot at assets/preview.png and it will show here -->
-<img src="assets/preview.png" alt="Midnight Clean preview" width="860">
+
 
 </div>
 
