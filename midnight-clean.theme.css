@@ -1,8 +1,8 @@
-﻿/**
+/**
  * @name Midnight Clean
- * @description Midnight layout with a transparent window, solid popouts and Windows-style title-bar controls. No glass, no blur.
+ * @description Midnight layout with a soft blurred backdrop, glass panels, solid menus and a gentle text glow.
  * @author Unknown Tech
- * @version 4.3.0
+ * @version 5.0.0
  * @website https://unknown-technology.com
  * @source https://unknown-technology.com
  */
@@ -15,7 +15,11 @@
  *   Original work of Unknown Tech, built on top of midnight-discord
  *   by refact0r (imported below).
  *   Please keep this header intact when sharing or modifying.
- *   watermark-id: UT-MIDNIGHT-CLEAN-4.3.0
+ *   watermark-id: UT-MIDNIGHT-CLEAN-5.0.0
+ * ------------------------------------------------------------------
+ *   5.0.0 - soft built-in backdrop (or your own image), lighter blur,
+ *   solid menus and popups, message glow, compact quest card and
+ *   Discord's normal top bar and server list.
  * ------------------------------------------------------------------
  */
 @import url('https://refact0r.github.io/midnight-discord/build/midnight.css');
@@ -24,8 +28,8 @@
    BASE THEME SETTINGS
    ================================================================ */
 body {
-    --font: 'figtree';
-    --code-font: '';
+    --font: 'Segoe UI Variable Text', 'Segoe UI', 'figtree', system-ui, sans-serif;
+    --code-font: 'Cascadia Mono', 'Consolas', monospace;
     font-weight: 400;
 
     --gap: 12px;
@@ -33,12 +37,12 @@ body {
     --border-thickness: 1px;
 
     --animations: on;
-    --list-item-transition: 0.2s ease;
-    --dms-icon-svg-transition: 0.4s ease;
-    --border-hover-transition: 0.2s ease;
+    --list-item-transition: 0.15s ease;
+    --dms-icon-svg-transition: 0.3s ease;
+    --border-hover-transition: 0.15s ease;
 
-    --top-bar-height: var(--gap);
-    --top-bar-button-position: titlebar;
+    --top-bar-height: 36px;
+    --top-bar-button-position: off;
     --top-bar-title-position: off;
     --subtle-top-bar-title: off;
 
@@ -57,12 +61,32 @@ body {
 
     --background-image: off;
 
-    /* Transparent window, no blur */
+    /* ---------------- BLUR SETTINGS ----------------
+       CSS cannot blur the desktop behind the window, so the theme draws
+       its own soft background which hides desktop text and widgets.
+       - Own picture: replace the gradients below with
+         url('https://i.imgur.com/yourimage.jpg')
+       - See-through desktop again: set --ut-wallpaper: none;
+
+       base / veil    = light wash over the background
+       wallpaper-blur = smear radius of the image (option B only)
+       surface        = dark neutral used for panels */
+    --ut-wallpaper:
+        radial-gradient(60% 55% at 15% 10%, #7d86b8, transparent 70%),
+        radial-gradient(55% 60% at 80% 25%, #3f6fa8, transparent 70%),
+        radial-gradient(60% 50% at 45% 70%, #b98a86, transparent 70%),
+        radial-gradient(50% 50% at 90% 95%, #5a4a63, transparent 70%),
+        linear-gradient(#34476b, #2b2f45);
+    --ut-wallpaper-blur: 24px;
+    --ut-mica-base: 122, 128, 138;
+    --ut-mica-veil: 0.03;
+    --ut-surface: 34, 38, 46;
+
     --transparency-tweaks: on;
     --remove-bg-layer: on;
     --panel-blur: off;
     --blur-amount: 0px;
-    --bg-floating: hsl(220, 15%, 13%);
+    --bg-floating: hsl(220, 6%, 30%);
 
     --custom-chatbar: off;
     --chatbar-height: 47px;
@@ -70,7 +94,7 @@ body {
 }
 
 /* ================================================================
-   COLORS (solid Midnight palette, cyan accent kept)
+   COLORS
    ================================================================ */
 :root,
 .theme-dark,
@@ -78,26 +102,23 @@ body {
     --ut-signature: "Unknown Tech - unknown-technology.com"; /* code-only watermark, not displayed anywhere */
     --colors: on;
 
-    /* Text on bright accent fills (APP/BOT tags, buttons). Must be a real dark colour,
-       never var(--bg-4): that is transparent here and made the tags look like empty blue boxes. */
-    --text-0: hsl(220, 20%, 8%);
-    --text-1: hsl(240, 5%, 95%);
-    --text-2: hsl(240, 5%, 85%);
-    --text-3: hsl(240, 5%, 75%);
-    --text-4: hsl(240, 5%, 60%);
-    --text-5: hsl(240, 5%, 40%);
+    --text-0: hsl(220, 20%, 10%);
+    --text-1: hsl(220, 10%, 98%);
+    --text-2: hsl(220, 8%, 94%);
+    --text-3: hsl(220, 8%, 84%);
+    --text-4: hsl(220, 8%, 72%);
+    --text-5: hsl(220, 8%, 58%);
 
-    /* Lower the last number (alpha) for more see-through, raise it for more solid */
-    --bg-1: hsla(220, 15%, 19%, 0.45);
-    --bg-2: hsla(220, 15%, 16%, 0.40);
-    --bg-3: hsla(220, 15%, 13%, 0.35);
-    --bg-4: transparent;
+    --bg-1: rgba(255, 255, 255, 0.09);
+    --bg-2: rgba(255, 255, 255, 0.06);
+    --bg-3: rgba(255, 255, 255, 0.035);
+    --bg-4: rgba(34, 38, 46, 0.22);
 
     --background-primary: transparent !important;
     --background-secondary: transparent !important;
     --background-secondary-alt: transparent !important;
     --background-tertiary: transparent !important;
-    --background-floating: hsl(220, 15%, 13%) !important;
+    --background-floating: hsla(220, 6%, 30%, 0.92) !important;
     --bg-base-primary: transparent !important;
     --bg-base-secondary: transparent !important;
     --bg-base-tertiary: transparent !important;
@@ -105,10 +126,11 @@ body {
     --app-background: transparent !important;
     --app-background-frame: transparent !important;
     --custom-channel-members-bg: transparent !important;
-    --hover: hsla(230, 20%, 40%, 0.1);
-    --active: hsla(220, 20%, 35%, 0.2);
-    --active-2: hsla(220, 20%, 32%, 0.4);
-    --message-hover: hsla(220, 20%, 40%, 0.1);
+
+    --hover: rgba(255, 255, 255, 0.09);
+    --active: rgba(255, 255, 255, 0.15);
+    --active-2: rgba(255, 255, 255, 0.19);
+    --message-hover: rgba(255, 255, 255, 0.05);
 
     --accent-1: #b9f4ff;
     --accent-2: #78e6ff;
@@ -118,19 +140,19 @@ body {
     --accent-new: #ff4f8b;
     --mention: linear-gradient(to right, rgba(120, 230, 255, 0.18), transparent 45%);
     --mention-hover: linear-gradient(to right, rgba(120, 230, 255, 0.24), transparent 45%);
-    --reply: linear-gradient(to right, rgba(255, 255, 255, 0.12), transparent 45%);
-    --reply-hover: linear-gradient(to right, rgba(255, 255, 255, 0.18), transparent 45%);
+    --reply: linear-gradient(to right, rgba(255, 255, 255, 0.11), transparent 45%);
+    --reply-hover: linear-gradient(to right, rgba(255, 255, 255, 0.16), transparent 45%);
 
     --online: #4ee7a8;
     --dnd: #ff4f8b;
     --idle: #ffd166;
     --streaming: #bd8cff;
-    --offline: rgba(235, 242, 255, 0.72);
+    --offline: rgba(235, 242, 255, 0.78);
 
-    --border-light: hsl(230, 20%, 40%, 0.1);
-    --border: hsl(230, 20%, 40%, 0.15);
-    --border-hover: rgba(120, 230, 255, 0.26);
-    --button-border: hsl(230, 20%, 80%, 0.1);
+    --border-light: rgba(255, 255, 255, 0.09);
+    --border: rgba(255, 255, 255, 0.14);
+    --border-hover: rgba(255, 255, 255, 0.24);
+    --button-border: rgba(255, 255, 255, 0.14);
 
     --red-1: oklch(75% 0.12 0);
     --red-2: oklch(70% 0.12 0);
@@ -169,117 +191,217 @@ body,
 [class*="app_"],
 [class*="bg_"],
 [class*="layers_"],
-[class*="layer_"],
+[class*="layer_"]:not([class*="layerContainer"]),
 [class*="base_"],
 [class*="baseLayer_"],
 [class*="appAsidePanelWrapper_"],
-[class*="notAppAsidePanel_"],
-[class*="content_"],
-[class*="page_"] {
+[class*="notAppAsidePanel_"] {
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
 }
 
 html::before, html::after,
-body::before, body::after,
-#app-mount::before, #app-mount::after,
-[class*="app_"]::before, [class*="app_"]::after,
-[class*="bg_"]::before, [class*="bg_"]::after,
-[class*="layers_"]::before, [class*="layers_"]::after {
+body::after,
+#app-mount::before, #app-mount::after {
     display: none !important;
     content: none !important;
 }
 
-/* Main panels: flat see-through tint, no blur, no glow */
-[class*="guildsNav_"],
-[class*="sidebar_"],
-[class*="chat_"],
-[class*="membersWrap_"],
-[class*="peopleColumn_"],
-[class*="privateChannels_"] {
-    background: var(--bg-3) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+/* ================================================================
+   MILK BLUR
+   html holds the light wash. body::before holds the optional image,
+   blurred with filter (backdrop-filter has nothing to blur here).
+   With no image, the client's Acrylic material shows through.
+   ================================================================ */
+html {
+    background-color: rgba(var(--ut-mica-base), var(--ut-mica-veil)) !important;
+    background-image:
+        radial-gradient(150% 110% at 50% -10%, rgba(255, 255, 255, 0.14), transparent 62%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)) !important;
 }
 
-[class*="panels_"] {
-    background: transparent !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+body::before {
+    content: "" !important;
+    display: block !important;
+    position: fixed !important;
+    /* oversize so the blur has no faded edges */
+    inset: calc(var(--ut-wallpaper-blur) * -2) !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
+    background: var(--ut-wallpaper) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    filter: blur(var(--ut-wallpaper-blur)) saturate(1.1) brightness(0.9) !important;
 }
-
-/* Bottom account / quest cards: opaque one by one.
-   The whole panels_ container is NOT given a fill, because it can overlap the channel list. */
-[class*="panels_"] section,
-section[class*="panel_"],
-[class*="panels_"] [class*="quest" i] {
-    background-color: hsl(220, 15%, 15%) !important;
-    background-image: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-radius: 12px !important;
-    opacity: 1 !important;
-}
-
-/* Floating layers (popouts, menus, modals) are handled in the
-   "FLOATING LAYERS" section at the bottom, scoped to layerContainer. */
 
 /* ================================================================
-   READABILITY OVER THE WALLPAPER
+   SURFACES
+   Dark neutral at low alpha, so the colour behind still shows while
+   white text keeps its footing.
    ================================================================ */
-/* Slightly darker tint behind chat and the member list so text stays legible */
-[class*="chat_"],
+[class*="guilds_"],
+[class*="guildsNav_"] {
+    background-color: rgba(var(--ut-surface), 0.16) !important;
+    border-right: 1px solid var(--border-light) !important;
+}
+
+[class*="sidebar_"],
+[class*="privateChannels_"] {
+    background-color: rgba(var(--ut-surface), 0.18) !important;
+    border-right: 1px solid var(--border-light) !important;
+}
+
+[class*="chat_"] {
+    background-color: rgba(var(--ut-surface), 0.15) !important;
+}
+
 [class*="membersWrap_"],
-[class*="members_"] {
-    background: hsla(220, 15%, 11%, 0.55) !important;
+[class*="members_"],
+[class*="peopleColumn_"] {
+    background-color: rgba(var(--ut-surface), 0.18) !important;
+    border-left: 1px solid var(--border-light) !important;
 }
 
-[class*="sidebar_"] {
-    background: hsla(220, 15%, 12%, 0.50) !important;
+/* ================================================================
+   ACCOUNT BAR
+   One glass card. Nothing inside it gets its own box.
+   ================================================================ */
+[class*="panels_"] {
+    background-color: rgba(var(--ut-surface), 0.62) !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: 10px !important;
 }
 
-/* Timestamps and muted text were too faint */
+[class*="panels_"] > [class*="container_"],
+[class*="panels_"] [class*="avatarWrapper_"],
+[class*="panels_"] [class*="nameTag_"],
+[class*="panels_"] [class*="accountProfile" i] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ================================================================
+   QUEST CARD
+   Discord keeps its own layout, so text no longer overlaps.
+   ================================================================ */
+[class*="panels_"] [class*="quest" i] button {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 6px !important;
+}
+
+[class*="panels_"] [class*="quest" i] button:hover {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+[class*="sidebar_"] [class*="scroller_"] {
+    padding-bottom: 230px !important;
+}
+
+/* OPTIONAL: hide the quest card completely.
+[class*="panels_"] [class*="quest" i] {
+    display: none !important;
+}
+*/
+
+/* ================================================================
+   READABILITY
+   A bright milk background needs shadow, not more fill.
+   ================================================================ */
+[class*="chat_"] [class*="markup_"],
+[class*="chat_"] [class*="messageContent_"],
+[class*="membersWrap_"] [class*="name_"],
+[class*="sidebar_"] [class*="name_"],
+[class*="containerDefault_"] [class*="name_"],
+[class*="channel_"] [class*="name_"],
+[class*="categoryHeader_"] [class*="name_"] {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78), 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
 [class*="timestamp_"],
 [class*="timestamp_"] time {
-    color: hsl(240, 5%, 72%) !important;
+    color: hsl(220, 8%, 78%) !important;
+    font-size: 0.7rem !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 [class*="containerDefault_"] [class*="name_"],
 [class*="channel_"] [class*="name_"],
 [class*="categoryHeader_"] [class*="name_"] {
-    color: hsl(240, 5%, 80%);
+    color: hsl(220, 8%, 93%);
 }
 
-[class*="chat_"] [class*="markup_"],
-[class*="membersWrap_"] [class*="name_"] {
-    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+[class*="messageContent_"],
+[class*="markup_"] {
+    font-size: 0.95rem !important;
+    color: hsl(220, 8%, 96%) !important;
+    line-height: 1.45 !important;
 }
 
-/* Settings screen: solid, otherwise it is unreadable on a transparent window */
+[class*="sidebar_"] [class*="modeMuted_"] [class*="name_"] {
+    color: hsl(220, 8%, 68%) !important;
+}
+
+[class*="username_"],
+[class*="members_"] [class*="name_"] [class*="roleColor"],
+[class*="members_"] [class*="username_"] {
+    filter: brightness(1.2) saturate(1.25);
+}
+
+[class*="members_"] [class*="offline_"],
+[class*="membersWrap_"] [class*="offline_"] {
+    opacity: 0.66 !important;
+}
+
+[class*="chat_"] [class*="message" i] [class*="buttons_"] > button,
+[class*="chat_"] [class*="message" i] [class*="buttons_"] > [role="button"] {
+    background-color: rgba(var(--ut-surface), 0.55) !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: 4px !important;
+}
+
+/* Settings screen. */
 [class*="standardSidebarView_"],
 [class*="standardSidebarView_"] [class*="contentRegion_"],
 [class*="standardSidebarView_"] [class*="contentColumn_"] {
-    background: #313338 !important;
+    background: rgba(var(--ut-surface), 0.38) !important;
 }
 
 [class*="standardSidebarView_"] [class*="sidebarRegion_"] {
-    background: #2b2d31 !important;
+    background: rgba(var(--ut-surface), 0.24) !important;
 }
 
 /* ================================================================
-   TOOLTIPS AND MENUS (solid)
+   SELECTION AND HOVER
+   ================================================================ */
+[class*="containerDefault_"] [class*="selected_"],
+[class*="peopleListItem_"]:hover,
+[class*="containerDefault_"] [class*="interactive_"]:hover {
+    border-radius: 4px !important;
+}
+
+[class*="containerDefault_"] [class*="selected_"] {
+    background: rgba(120, 230, 255, 0.16) !important;
+    box-shadow: inset 3px 0 0 var(--accent-3) !important;
+}
+
+/* ================================================================
+   TOOLTIPS
    ================================================================ */
 [class*="tooltip_"],
 [class*="tooltipPrimary_"],
 [class*="tooltipContent_"],
 [role="tooltip"] {
-    background: hsl(220, 15%, 13%) !important;
+    background: rgba(var(--ut-surface), 0.66) !important;
     color: #ffffff !important;
     border: 1px solid var(--border) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26) !important;
     padding: 7px 12px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
+    text-shadow: none !important;
 }
 
 [class*="tooltipPointer_"] {
@@ -292,168 +414,143 @@ section[class*="panel_"],
 [class*="numberBadge_"],
 [class*="newBadge_"],
 [class*="baseShapeRound_"] {
-    background: var(--bg-4) !important;
-    color: #c9fbff !important;
-    border: 1px solid rgba(120,230,255,0.72) !important;
+    background: var(--accent-2) !important;
+    color: hsl(220, 20%, 10%) !important;
+    border: 0 !important;
     font-weight: 800 !important;
-    box-shadow: 0 0 0 2px rgba(20,190,210,0.22), 0 0 16px rgba(120,230,255,0.42) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28) !important;
+    text-shadow: none !important;
 }
 
 /* ================================================================
-   FRIENDS LIST SPACING
+   FRIENDS LIST
    ================================================================ */
-[class*="peopleColumn_"],
 [class*="peopleList_"],
-[class*="friendsTable_"],
-[class*="messageRequestItem_"],
-[class*="messageRequest_"] {
-    gap: 8px !important;
+[class*="friendsTable_"] {
+    gap: 4px !important;
+    padding: 8px !important;
 }
 
 [class*="peopleListItem_"],
 [class*="friendWrapper_"],
-[class*="messageRequestItem_"],
-[class*="messageRequest_"] {
+[class*="messageRequestItem_"] {
     min-height: unset !important;
-    margin-top: 4px !important;
-    margin-bottom: 4px !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    margin: 2px 0 !important;
+    padding: 7px 8px !important;
+    border-radius: 6px !important;
 }
 
 /* ================================================================
-   TITLE-BAR DRAG REGIONS AND WINDOWS-STYLE CONTROLS
+   CHAT HEADER BAND
    ================================================================ */
-[class*="typeWindows_"],
-[class*="titleBar_"] {
-    -webkit-app-region: drag !important;
-    app-region: drag !important;
+[class*="chat_"] [class*="headerBar_"],
+[class*="chat_"] [class*="chatHeader"],
+[class*="chat_"] [class*="upperContainer_"] {
+    background-color: rgba(var(--ut-surface), 0.28) !important;
+    border-bottom: 1px solid var(--border-light) !important;
+    padding: 6px 12px !important;
+    min-height: 44px !important;
+    flex-shrink: 0 !important;
 }
 
-[class*="winButton_"],
-[class*="wordmark_"],
-[class*="toolbar_"],
-[class*="search_"],
-[class*="searchBar_"],
-[class*="children_"],
-[class*="topic_"],
-[class*="iconWrapper_"],
-[class*="clickable_"],
-button,
-a,
-input,
-textarea,
-[role="button"],
-[role="tab"],
-[role="menuitem"] {
-    -webkit-app-region: no-drag !important;
-    app-region: no-drag !important;
-}
-
-[class*="titleBar_"] [class*="wordmark_"],
-[class*="typeWindows_"] [class*="wordmark_"] {
-    pointer-events: none !important;
-}
-
-/* 46 x 32 px matches the native Windows title-bar button size. */
-[class*="winButton_"] {
-    position: relative !important;
-    z-index: 10001 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 46px !important;
-    width: 46px !important;
-    min-width: 46px !important;
-    max-width: 46px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: rgba(255,255,255,0.94) !important;
-    box-shadow: none !important;
-    opacity: 1 !important;
-    cursor: default !important;
-    transition: background-color 140ms ease, color 140ms ease, filter 140ms ease !important;
-}
-
-[class*="winButton_"] svg {
-    display: block !important;
-    width: 10px !important;
-    height: 10px !important;
-    color: #ffffff !important;
-    fill: currentColor !important;
-    opacity: 1 !important;
-    filter: drop-shadow(0 0 2px rgba(255,255,255,0.28));
-    transition: filter 140ms ease, opacity 140ms ease !important;
-}
-
-[class*="winButtonMinMax_"]:hover {
-    background: rgba(255,255,255,0.13) !important;
-}
-
-[class*="winButtonMinMax_"]:hover svg {
-    filter: drop-shadow(0 0 3px rgba(255,255,255,0.95)) !important;
-}
-
-[class*="winButtonClose_"]:hover {
-    background: #c42b1c !important;
-}
-
-[class*="winButtonClose_"]:hover svg {
-    filter: drop-shadow(0 0 4px rgba(255,255,255,0.95)) !important;
-}
-
-[class*="winButton_"]:active {
-    background: rgba(255,255,255,0.22) !important;
-}
-
-[class*="winButtonClose_"]:active {
-    background: #a82016 !important;
+[class*="chat_"] [class*="messagesWrapper_"],
+[class*="chat_"] [class*="scroller_"][class*="managed"] {
+    padding-top: 10px !important;
 }
 
 /* ================================================================
-   FLOATING LAYERS - ROBUST FIX (popouts, profile cards, menus, modals)
-   Placed last so it wins over every rule above.
-   Discord resolves most popout colours from tokens. The tokens are
-   re-declared as solid colours inside the layer container, so anything
-   rendered in a popout stays opaque even if its class name changes.
+   CHAT BAR
+   ================================================================ */
+[class*="channelTextArea_"],
+[class*="scrollableContainer_"] {
+    background-color: rgba(var(--ut-surface), 0.36) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+}
+
+[class*="channelTextArea_"] [class*="placeholder_"] {
+    color: var(--text-4) !important;
+}
+
+[class*="channelTextArea_"] [class*="buttons_"] {
+    background: transparent !important;
+}
+
+/* ================================================================
+   SCROLLBARS
+   ================================================================ */
+[class*="scroller_"]::-webkit-scrollbar,
+[class*="scrollerBase_"]::-webkit-scrollbar {
+    width: 6px !important;
+}
+
+[class*="scroller_"]::-webkit-scrollbar-thumb,
+[class*="scrollerBase_"]::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.28) !important;
+    border-radius: 3px !important;
+}
+
+[class*="scroller_"]::-webkit-scrollbar-thumb:hover,
+[class*="scrollerBase_"]::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.42) !important;
+}
+
+[class*="scroller_"]::-webkit-scrollbar-track,
+[class*="scrollerBase_"]::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+/* ================================================================
+   MEMBER LIST
+   ================================================================ */
+[class*="membersWrap_"] [class*="members_"],
+[class*="peopleColumn_"] {
+    padding: 8px !important;
+}
+
+[class*="membersGroup_"],
+[class*="membersWrap_"] h3 {
+    padding: 12px 8px 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: var(--text-2) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* ================================================================
+   FLOATING LAYERS
    ================================================================ */
 [class*="layerContainer_"] {
-    --bg-1: hsl(220, 15%, 19%);
-    --bg-2: hsl(220, 15%, 16%);
-    --bg-3: hsl(220, 15%, 13%);
-    --bg-4: hsl(220, 15%, 10%);
+    --bg-1: hsla(220, 6%, 38%, 0.44);
+    --bg-2: hsla(220, 6%, 34%, 0.42);
+    --bg-3: hsla(220, 6%, 30%, 0.40);
+    --bg-4: hsla(220, 6%, 26%, 0.90);
 
-    --background-primary: hsl(220, 15%, 13%) !important;
-    --background-secondary: hsl(220, 15%, 13%) !important;
-    --background-secondary-alt: hsl(220, 15%, 13%) !important;
-    --background-tertiary: hsl(220, 15%, 10%) !important;
-    --background-floating: hsl(220, 15%, 13%) !important;
-    --background-surface-high: hsl(220, 15%, 13%) !important;
-    --background-surface-higher: hsl(220, 15%, 16%) !important;
-    --background-surface-highest: hsl(220, 15%, 19%) !important;
-    --background-base-low: hsl(220, 15%, 13%) !important;
-    --background-base-lower: hsl(220, 15%, 11%) !important;
-    --background-base-lowest: hsl(220, 15%, 9%) !important;
-    --bg-base-primary: hsl(220, 15%, 13%) !important;
-    --bg-base-secondary: hsl(220, 15%, 13%) !important;
-    --bg-base-tertiary: hsl(220, 15%, 10%) !important;
-    --bg-overlay-chat: hsl(220, 15%, 13%) !important;
-    --modal-background: hsl(220, 15%, 13%) !important;
-    --modal-footer-background: hsl(220, 15%, 11%) !important;
-    --channeltextarea-background: hsl(220, 15%, 10%) !important;
-    --input-background: hsl(220, 15%, 10%) !important;
-    --profile-body-background-color: hsl(220, 15%, 16%) !important;
-    --profile-body-background-hover: hsl(220, 15%, 19%) !important;
+    --background-primary: hsla(220, 6%, 30%, 0.38) !important;
+    --background-secondary: hsla(220, 6%, 30%, 0.38) !important;
+    --background-secondary-alt: hsla(220, 6%, 30%, 0.38) !important;
+    --background-tertiary: hsla(220, 6%, 26%, 0.38) !important;
+    --background-floating: hsla(220, 6%, 30%, 0.92) !important;
+    --background-surface-high: hsla(220, 6%, 30%, 0.38) !important;
+    --background-surface-higher: hsla(220, 6%, 34%, 0.40) !important;
+    --background-surface-highest: hsla(220, 6%, 38%, 0.42) !important;
+    --background-base-low: hsla(220, 6%, 30%, 0.38) !important;
+    --background-base-lower: hsla(220, 6%, 26%, 0.38) !important;
+    --background-base-lowest: hsla(220, 6%, 22%, 0.38) !important;
+    --bg-base-primary: hsla(220, 6%, 30%, 0.38) !important;
+    --bg-base-secondary: hsla(220, 6%, 30%, 0.38) !important;
+    --bg-base-tertiary: hsla(220, 6%, 26%, 0.38) !important;
+    --bg-overlay-chat: hsla(220, 6%, 30%, 0.38) !important;
+    --modal-background: hsla(220, 6%, 30%, 0.58) !important;
+    --modal-footer-background: hsla(220, 6%, 26%, 0.58) !important;
+    --channeltextarea-background: hsla(220, 6%, 24%, 0.44) !important;
+    --input-background: hsla(220, 6%, 24%, 0.44) !important;
+    --profile-body-background-color: hsla(220, 6%, 32%, 0.36) !important;
+    --profile-body-background-hover: hsla(220, 6%, 38%, 0.42) !important;
 }
 
-/* Outer shells of every kind of floating card get a real solid fill.
-   Specificity is higher than the global "transparent" rules, so they win. */
 [class*="layerContainer_"] [class*="userPopoutOuter_"],
 [class*="layerContainer_"] [class*="userPopoutInner_"],
 [class*="layerContainer_"] [class*="userProfileOuter_"],
@@ -465,168 +562,71 @@ textarea,
 [class*="layerContainer_"] [class*="emojiPicker_"],
 [class*="layerContainer_"] [class*="expressionPicker_"],
 [class*="layerContainer_"] [class*="searchPopout_"],
+[class*="layerContainer_"] [class*="quest" i],
 [class*="layerContainer_"] [role="dialog"],
 [class*="layerContainer_"] [role="menu"],
 [class*="layerContainer_"] [role="listbox"] {
-    background-color: hsl(220, 15%, 13%) !important;
+    background-color: rgb(36, 40, 50) !important;
     background-image: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--border-light) !important;
     opacity: 1 !important;
 }
 
-/* Profile body sits one step lighter than the shell. */
 [class*="layerContainer_"] [class*="userPopoutInner_"],
 [class*="layerContainer_"] [class*="userProfileInner_"],
 [class*="layerContainer_"] [class*="userProfileModalInner_"] {
-    background-color: hsl(220, 15%, 16%) !important;
+    background-color: transparent !important;
+    border: 0 !important;
 }
 
-/* Rounded corners + soft shadow so the solid card looks intentional. */
 [class*="layerContainer_"] [class*="userPopoutOuter_"],
 [class*="layerContainer_"] [class*="userProfileOuter_"] {
-    border-radius: 14px !important;
+    border-radius: 8px !important;
     overflow: hidden !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30) !important;
 }
 
-/* Message box inside a profile card. */
 [class*="layerContainer_"] [class*="channelTextArea_"],
 [class*="layerContainer_"] [class*="scrollableContainer_"] {
-    background-color: hsl(220, 15%, 10%) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-/* Muted channels were almost invisible on the tinted sidebar. */
-[class*="sidebar_"] [class*="modeMuted_"] [class*="name_"] {
-    color: hsl(240, 5%, 55%) !important;
+    background-color: rgba(var(--ut-surface), 0.32) !important;
 }
 
 /* ================================================================
-   WINDOW CONTROLS - make minimize as visible as maximize / close
-   The minimize glyph is a 1px line; at 10px it was scaled below a pixel and faded out.
+   TAG FIXES
    ================================================================ */
-[class*="winButton_"] svg {
-    width: 12px !important;
-    height: 12px !important;
-    shape-rendering: crispEdges;
-}
-
-[class*="winButton_"] svg *,
-[class*="winButton_"] svg rect,
-[class*="winButton_"] svg path,
-[class*="winButton_"] svg polygon {
-    fill: #ffffff !important;
-    opacity: 1 !important;
-}
-
-/* Keep the search / inbox icons clear of the window buttons */
-[class*="titleBar_"] [class*="toolbar_"],
-[class*="typeWindows_"] [class*="toolbar_"] {
-    margin-right: 8px !important;
-}
-
-/* ================================================================
-   ROUND 5 FIXES (from the DAD ANI GAMING screenshot)
-   ================================================================ */
-
-/* 1. APP / BOT tags: light cyan fill with white text was unreadable (looked like an empty box).
-      Force dark text on the tag and everything inside it, icons included. */
 [class*="botTag"],
 [class*="botTag"] *,
 [class*="botText"] {
-    color: hsl(220, 20%, 8%) !important;
-    fill: hsl(220, 20%, 8%) !important;
+    color: hsl(220, 20%, 10%) !important;
+    fill: hsl(220, 20%, 10%) !important;
     text-shadow: none !important;
     font-weight: 700 !important;
 }
 
 [class*="botTag"] {
     background-color: var(--accent-2) !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
 }
-
-/* 2. Dark role colours (dark red, dark blue) vanish on the dark tint.
-      Lift brightness for names only; avatars and icons are separate elements. */
-[class*="username_"],
-[class*="members_"] [class*="name_"] [class*="roleColor"],
-[class*="members_"] [class*="username_"] {
-    filter: brightness(1.5) saturate(1.1);
-}
-
-/* Offline members are drawn at ~30% opacity by default, which made them unreadable here. */
-[class*="members_"] [class*="offline_"],
-[class*="membersWrap_"] [class*="offline_"] {
-    opacity: 0.65 !important;
-}
-
-/* 3. Quest card in the sidebar: solid, rounded, and lifted off the channel list.
-      Only the OUTERMOST element whose class contains "quest" is filled, so its buttons keep their own style. */
-[class*="panels_"] [class*="quest" i]:not([class*="quest" i] [class*="quest" i]) {
-    background-color: hsl(220, 15%, 15%) !important;
-    background-image: none !important;
-    border-radius: 12px !important;
-    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.35) !important;
-    opacity: 1 !important;
-}
-
-/* Let the channel list scroll far enough that the last channels clear the quest card and user panel. */
-[class*="sidebar_"] [class*="scroller_"] {
-    padding-bottom: 160px !important;
-}
-
-/* OPTIONAL: hide the quest card completely. Remove the comment markers to enable.
-[class*="panels_"] [class*="quest" i] {
-    display: none !important;
-}
-*/
-
-
-/* ================================================================
-   ACCOUNT PROFILE CARD (opens from the bottom-left user panel)
-   This card is rendered inside the sidebar, not in a layer container,
-   so the popout rules above never reached it. Its top part let the
-   server banner and header show through.
-   ================================================================ */
-[class*="sidebar_"] [class*="profile" i]:not([class*="profile" i] [class*="profile" i]),
-[class*="accountProfile" i],
-[class*="profilePanel" i] {
-    --background-primary: hsl(220, 15%, 13%) !important;
-    --background-secondary: hsl(220, 15%, 13%) !important;
-    --background-floating: hsl(220, 15%, 13%) !important;
-    --background-surface-high: hsl(220, 15%, 13%) !important;
-    --background-surface-higher: hsl(220, 15%, 16%) !important;
-    --background-base-low: hsl(220, 15%, 13%) !important;
-    --background-base-lower: hsl(220, 15%, 11%) !important;
-    --profile-body-background-color: hsl(220, 15%, 16%) !important;
-
-    background-color: hsl(220, 15%, 13%) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 1 !important;
-    border-radius: 14px !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
-    z-index: 20 !important;
-}
-
 
 /* ================================================================
    DATE DIVIDER + "NEW" PILL
-   With a transparent chat the line ran straight through the date text.
-   The line is now drawn as two segments, one on each side of the text.
    ================================================================ */
-[class*="divider_"][class*="hasContent"] {
+[class*="chat_"] [class*="divider_"][class*="hasContent"] {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 10px !important;
     height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 8px 16px 6px !important;
+    padding: 0 !important;
     border: 0 !important;
     background: none !important;
+    overflow: visible !important;
 }
 
-[class*="divider_"][class*="hasContent"]::before,
-[class*="divider_"][class*="hasContent"]::after {
+[class*="chat_"] [class*="divider_"][class*="hasContent"]::before,
+[class*="chat_"] [class*="divider_"][class*="hasContent"]::after {
     content: "" !important;
     display: block !important;
     flex: 1 1 0 !important;
@@ -634,33 +634,63 @@ textarea,
     background: var(--border) !important;
 }
 
-[class*="divider_"][class*="hasContent"][class*="isUnread"]::before,
-[class*="divider_"][class*="hasContent"][class*="isUnread"]::after {
+[class*="chat_"] [class*="divider_"][class*="hasContent"][class*="isUnread"]::before,
+[class*="chat_"] [class*="divider_"][class*="hasContent"][class*="isUnread"]::after {
     background: var(--accent-new) !important;
 }
 
-/* The date label sits in the flow between the two line segments. */
-[class*="divider_"][class*="hasContent"] > span:not([class*="unreadPill"]) {
+[class*="chat_"] [class*="divider_"][class*="hasContent"] > span,
+[class*="chat_"] [class*="divider_"][class*="hasContent"] [class*="content"] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
     position: static !important;
     top: auto !important;
     margin: 0 !important;
-    padding: 0 !important;
-    background: transparent !important;
-    color: hsl(240, 5%, 78%) !important;
+    padding: 2px 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    line-height: 1.6 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    color: var(--text-2) !important;
+    background: rgba(var(--ut-surface), 0.58) !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: 999px !important;
+    overflow: visible !important;
 }
 
-/* NEW pill: plain accent pill, no glow, no dark box behind the arrow cap. */
-[class*="divider_"] [class*="unreadPill_"] {
+[class*="chat_"] [class*="divider_"][class*="hasContent"] span,
+[class*="chat_"] [class*="divider_"][class*="hasContent"] [class*="content"] > * {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    color: var(--text-2) !important;
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: static !important;
+}
+
+[class*="chat_"] [class*="divider_"] [class*="unreadPill_"] {
     background: var(--accent-new) !important;
     color: #ffffff !important;
     border: 0 !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     box-shadow: none !important;
     text-shadow: none !important;
     letter-spacing: 0.04em !important;
+    padding: 2px 8px !important;
 }
 
-[class*="divider_"] [class*="unreadPillCap_"] {
+[class*="chat_"] [class*="divider_"] [class*="unreadPillCap_"] {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -669,37 +699,175 @@ textarea,
 }
 
 /* ================================================================
-   ACCOUNT PROFILE CARD - scrollbar and decorations
-   No overflow rules on the card itself, so the cat ears / tail and sparkles
-   (profile effect) are never clipped. Only the scrollbars inside are hidden.
+   SIDE PANELS
+   Same clear glass as the middle column.
    ================================================================ */
-[class*="sidebar_"] [class*="profile" i]:not([class*="profile" i] [class*="profile" i]) * {
-    scrollbar-width: none !important;
+[class*="sidebar_"],
+[class*="membersWrap_"],
+[class*="nowPlayingColumn_"] {
+    background-color: rgba(var(--ut-surface), 0.20) !important;
 }
 
-[class*="sidebar_"] [class*="profile" i]:not([class*="profile" i] [class*="profile" i]) *::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
+[class*="sidebarList_"],
+[class*="privateChannels_"],
+[class*="privateChannels_"] [class*="scroller_"],
+[class*="privateChannels_"] [class*="searchBar_"]:not(button),
+[class*="sidebar_"] nav,
+[class*="sidebar_"] nav [class*="scroller_"],
+[class*="membersWrap_"] [class*="members_"],
+[class*="membersWrap_"] [class*="member_"],
+[class*="nowPlayingColumn_"] [class*="scroller_"],
+[class*="nowPlayingColumn_"] [class*="wrapper_"] {
+    background-color: transparent !important;
 }
 
 /* ================================================================
-   ACCOUNT PROFILE CARD - ROUND CORNERS + NO DARK BAND
-   - overflow: clip trims every inner layer (banner, body, effects) to the rounded
-     corners without turning the card into a scroll container.
-   - The banner area was a flat black/olive band; it now matches the card.
+   SOLID FLOATING PANELS
+   Menus and cards that sit on top of text must not be see-through.
    ================================================================ */
-[class*="sidebar_"] [class*="profile" i]:not([class*="profile" i] [class*="profile" i]),
-[class*="accountProfile" i],
-[class*="profilePanel" i] {
-    border-radius: 16px !important;
-    overflow: clip !important;
+html body [class*="autocomplete_"],
+html body [class*="layerContainer_"],
+html body [class*="messagesPopoutWrap" i],
+html body [class*="recentMentionsPopout" i],
+html body [class*="panels_"] {
+    --ut-solid: rgb(36, 40, 50);
+    --bg-4: var(--ut-solid);
+    --background-primary: var(--ut-solid) !important;
+    --background-secondary: var(--ut-solid) !important;
+    --background-secondary-alt: var(--ut-solid) !important;
+    --background-tertiary: var(--ut-solid) !important;
+    --background-floating: var(--ut-solid) !important;
+    --background-surface-high: var(--ut-solid) !important;
+    --background-surface-higher: var(--ut-solid) !important;
+    --background-surface-highest: var(--ut-solid) !important;
+    --background-base-low: var(--ut-solid) !important;
+    --background-base-lower: var(--ut-solid) !important;
+    --background-base-lowest: var(--ut-solid) !important;
+    --bg-base-primary: var(--ut-solid) !important;
+    --bg-base-secondary: var(--ut-solid) !important;
+    --bg-base-tertiary: var(--ut-solid) !important;
 }
 
-[class*="sidebar_"] [class*="profile" i] [class*="banner" i]:not([class*="banner" i] [class*="banner" i]) {
-    background-color: hsl(220, 15%, 16%) !important;
-    border-radius: 16px 16px 0 0 !important;
+/* slash command menu, inbox, account bar */
+html body [class*="autocomplete_"],
+html body [class*="messagesPopoutWrap" i],
+html body [class*="recentMentionsPopout" i],
+html body [class*="layerContainer_"] [class*="messagesPopoutWrap" i],
+html body [class*="layerContainer_"] [class*="recentMentionsPopout" i],
+html body [class*="panels_"] {
+    background-color: rgb(36, 40, 50) !important;
+}
+
+/* headers that stay in place while the list scrolls */
+html body [class*="autocomplete_"] [class*="categoryHeader" i],
+html body [class*="recentMentionsPopout" i] [class*="header" i],
+html body [class*="messagesPopoutWrap" i] [class*="header" i] {
+    background-color: rgb(36, 40, 50) !important;
+}
+
+/* quest card: outer box and its sections */
+html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *):not(button),
+html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *) > div {
+    background-color: rgb(36, 40, 50) !important;
+    opacity: 1 !important;
+}
+
+/* ================================================================
+   TEXT GLOW
+   Change --ut-glow (colour) or --ut-glow-size (strength).
+   ================================================================ */
+:root {
+    --ut-glow: rgba(150, 225, 255, 0.40);
+    --ut-glow-size: 5px;
+}
+
+html body [class*="messageContent_"] {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 var(--ut-glow-size) var(--ut-glow) !important;
+}
+
+/* names stay sharp (shadows smear gradient role names) */
+html body [class*="username_"],
+html body [class*="username_"] *,
+html body [class*="sidebar_"] [class*="name_"],
+html body [class*="membersWrap_"] [class*="name_"],
+html body [class*="membersWrap_"] [class*="name_"] * {
+    text-shadow: none !important;
+    filter: none !important;
+}
+
+/* one box only for the top bar and message bar */
+html body [class*="channelTextArea_"] [class*="scrollableContainer_"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+
+/* hover cards and popups: solid */
+html body [class*="layerContainer_"] [class*="tooltip" i]:not([class*="Pointer" i]),
+html body [role="tooltip"],
+html body [class*="layerContainer_"] [class*="popout" i],
+html body [class*="layerContainer_"] [role="dialog"],
+html body [class*="layerContainer_"] [role="menu"] {
+    background-color: rgb(36, 40, 50) !important;
+}
+
+/* top bar: no second box inside it */
+html body section[class*="title_"],
+html body [class*="chat_"] [class*="title_"],
+html body [class*="chat_"] [class*="headerBar_"],
+html body [class*="chat_"] [class*="chatHeader"],
+html body [class*="chat_"] [class*="upperContainer_"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+}
+
+/* quest card: compact until you hover it */
+html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *):not(button) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 110px !important;
+    overflow: hidden !important;
+    transition: max-height 0.25s ease !important;
+}
+
+html body [class*="panels_"] [class*="quest" i]:not([class*="quest" i] *):not(button):hover {
+    max-height: 420px !important;
+}
+
+/* ================================================================
+   FINISHING TOUCHES
+   ================================================================ */
+::selection {
+    background: rgba(120, 230, 255, 0.35);
+    color: #ffffff;
+}
+
+html body [class*="guilds_"] [class*="wrapper_"] {
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+html body [class*="guilds_"] [class*="listItem_"] [class*="wrapper_"]:hover {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 6px var(--ut-glow));
+}
+
+html body [class*="panels_"] button,
+html body [class*="channelTextArea_"] [role="button"] {
+    transition: background-color 0.15s ease, filter 0.15s ease;
+}
+
+html body [class*="channelTextArea_"]:focus-within {
+    border-color: rgba(120, 230, 255, 0.55) !important;
+    box-shadow: 0 0 10px rgba(120, 230, 255, 0.20) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body * { transition: none !important; }
 }
 
 /* ------------------------------------------------------------------
-   END OF FILE  //  Midnight Clean by Unknown Tech (UT-MIDNIGHT-CLEAN-4.3.0)
+   END OF FILE  //  Midnight Clean by Unknown Tech (UT-MIDNIGHT-CLEAN-5.0.0)
    ------------------------------------------------------------------ */
